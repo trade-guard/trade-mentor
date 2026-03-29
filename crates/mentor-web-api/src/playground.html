@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Trade Mentor Playground</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071019;
+      --bg-soft: #0c1724;
+      --panel: rgba(12, 23, 36, 0.9);
+      --panel-strong: rgba(16, 29, 46, 0.96);
+      --panel-muted: rgba(17, 24, 39, 0.72);
+      --border: rgba(131, 154, 182, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #e8f1ff;
+      --text-soft: #9db0c9;
+      --accent: #5eead4;
+      --accent-strong: #14b8a6;
+      --accent-warm: #f59e0b;
+      --danger: #fb7185;
+      --success: #22c55e;
+      --shadow: 0 22px 60px rgba(1, 4, 9, 0.42);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Monaco, monospace;
+      --sans: "IBM Plex Sans", "Avenir Next", "Segoe UI", sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(20, 184, 166, 0.16), transparent 24%),
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 22%),
+        linear-gradient(180deg, #06101a 0%, #071019 42%, #09131f 100%);
+    }
+
+    .shell {
+      width: min(1540px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 34px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .hero-card,
+    .status-card,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card {
+      padding: 26px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -70px -110px auto;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(94, 234, 212, 0.2), transparent 68%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: rgba(94, 234, 212, 0.12);
+      border: 1px solid rgba(94, 234, 212, 0.18);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 10px;
+      font-family: var(--serif);
+      font-size: clamp(34px, 4.8vw, 56px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      max-width: 920px;
+    }
+
+    .hero-copy {
+      max-width: 780px;
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .hero-actions,
+    .button-row,
+    .chip-row,
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-actions {
+      margin-top: 18px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 700;
+      color: #03131b;
+      background: linear-gradient(135deg, var(--accent) 0%, #2dd4bf 100%);
+      cursor: pointer;
+      box-shadow: 0 16px 26px rgba(45, 212, 191, 0.2);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 34px rgba(45, 212, 191, 0.26);
+    }
+
+    button.secondary {
+      color: white;
+      background: linear-gradient(135deg, #155e75 0%, #0f766e 100%);
+      box-shadow: 0 16px 28px rgba(15, 118, 110, 0.22);
+    }
+
+    button.ghost {
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .metric-strip {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 18px;
+    }
+
+    .metric {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(16, 29, 46, 0.96), rgba(9, 19, 31, 0.92));
+      border: 1px solid var(--border);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--text-soft);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 7px;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .status-card {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .status-card h2,
+    .panel h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+
+    .panel-copy {
+      margin: 8px 0 0;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .status-grid,
+    .trace-list,
+    .activity-log,
+    .meta-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .status-item,
+    .trace-card,
+    .activity-item,
+    .meta-item {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(18, 29, 44, 0.96), rgba(10, 17, 28, 0.92));
+      border: 1px solid var(--border);
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .status-label {
+      display: grid;
+      gap: 4px;
+    }
+
+    .status-label strong {
+      font-size: 14px;
+    }
+
+    .status-label span,
+    .trace-card p,
+    .activity-item span,
+    .meta-item span {
+      color: var(--text-soft);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      min-height: 34px;
+      border-radius: 999px;
+      padding: 0 12px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge.ok {
+      color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.22);
+    }
+
+    .badge.warn {
+      color: var(--accent-warm);
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.22);
+    }
+
+    .badge.fail {
+      color: var(--danger);
+      background: rgba(251, 113, 133, 0.12);
+      border-color: rgba(251, 113, 133, 0.22);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(360px, 0.92fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.span-2 {
+      grid-column: span 2;
+    }
+
+    .field.span-3 {
+      grid-column: span 3;
+    }
+
+    label {
+      color: var(--text-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: rgba(9, 16, 27, 0.94);
+      color: var(--text);
+      padding: 12px 13px;
+      font: inherit;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: rgba(94, 234, 212, 0.44);
+      box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.12);
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      min-height: 108px;
+      resize: vertical;
+      line-height: 1.6;
+      font-family: var(--mono);
+    }
+
+    .split {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .tip-list {
+      margin: 16px 0 0;
+      padding-left: 18px;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .chat-shell {
+      margin-top: 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(8, 15, 25, 0.98), rgba(10, 18, 30, 0.96));
+      overflow: hidden;
+    }
+
+    .chat-toolbar {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(14, 26, 40, 0.88);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .chat-toolbar strong {
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .chat-feed {
+      display: grid;
+      gap: 12px;
+      max-height: 360px;
+      overflow: auto;
+      padding: 16px;
+    }
+
+    .bubble {
+      max-width: 86%;
+      padding: 13px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(16, 29, 46, 0.94);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    }
+
+    .bubble.user {
+      margin-left: auto;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.18), rgba(15, 118, 110, 0.16));
+      border-color: rgba(94, 234, 212, 0.22);
+    }
+
+    .bubble.assistant {
+      margin-right: auto;
+    }
+
+    .bubble.system {
+      max-width: 100%;
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.16);
+    }
+
+    .bubble-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      color: var(--text-soft);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .bubble-body {
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chip-row {
+      margin-top: 12px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 9px 12px;
+      color: var(--text);
+      background: rgba(15, 23, 34, 0.84);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(94, 234, 212, 0.26);
+    }
+
+    .response-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      color: var(--text-soft);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    pre,
+    .stream-box {
+      margin: 0;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(4, 10, 18, 0.96);
+      color: #d9eafe;
+      padding: 15px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    pre {
+      min-height: 280px;
+      max-height: 560px;
+    }
+
+    .stream-box {
+      min-height: 180px;
+      max-height: 320px;
+    }
+
+    .trace-card strong,
+    .activity-item strong,
+    .meta-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+    }
+
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    @media (max-width: 1220px) {
+      .hero,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        width: min(100vw - 16px, 100%);
+        padding-top: 14px;
+      }
+
+      .grid,
+      .grid.grid-3,
+      .metric-strip,
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      .field.span-2,
+      .field.span-3 {
+        grid-column: span 1;
+      }
+
+      .bubble {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <article class="hero-card">
+        <span class="eyebrow">Trade Mentor Playground · Chat + Stream</span>
+        <h1>把 Rust 真状态、Coach 拦截、LangGraph 多 agent 放进同一个测试驾驶舱。</h1>
+        <p class="hero-copy">
+          这不是只看 JSON 的 demo 页面了。现在你可以一边灌行情、建 watch、写交易计划、记录偏离与影子结果，
+          一边用聊天面板测试 LangGraph 的单次调用和流式过程，直接观察 `watch_scout / risk_officer / main_coach` 的执行痕迹。
+        </p>
+        <div class="hero-actions">
+          <button id="refresh-status">刷新服务状态</button>
+          <button id="run-demo" class="secondary">一键跑 Demo 链路</button>
+          <button id="snapshot-state" class="ghost">查看状态快照</button>
+          <button id="sync-agent-context" class="ghost">同步 Agent Context</button>
+        </div>
+        <div class="metric-strip">
+          <div class="metric">
+            <span>Market</span>
+            <strong>Quote Cache</strong>
+          </div>
+          <div class="metric">
+            <span>Discipline</span>
+            <strong>Coach Engine</strong>
+          </div>
+          <div class="metric">
+            <span>Flow</span>
+            <strong>Watch → Plan</strong>
+          </div>
+          <div class="metric">
+            <span>Agents</span>
+            <strong>Invoke + Stream</strong>
+          </div>
+        </div>
+      </article>
+
+      <aside class="status-card">
+        <div>
+          <h2>Runtime Status</h2>
+          <p class="panel-copy">页面通过同源 API 调 Rust 后端，再由后端代理 LangGraph。浏览器不用直接跨端口。</p>
+        </div>
+        <div class="status-grid">
+          <div class="status-item">
+            <div class="status-label">
+              <strong>Rust Backend</strong>
+              <span>`GET /health`</span>
+            </div>
+            <span id="backend-status" class="badge">checking</span>
+          </div>
+          <div class="status-item">
+            <div class="status-label">
+              <strong>LangGraph Proxy</strong>
+              <span>`GET /api/langgraph/health`</span>
+            </div>
+            <span id="langgraph-status" class="badge">checking</span>
+          </div>
+          <div class="status-item">
+            <div class="status-label">
+              <strong>Stream State</strong>
+              <span>`POST /api/langgraph/stream`</span>
+            </div>
+            <span id="stream-status" class="badge">idle</span>
+          </div>
+          <div class="status-item">
+            <div class="status-label">
+              <strong>Intervention</strong>
+              <span>最近一次 coach 干预</span>
+            </div>
+            <span id="intervention-status" class="badge">none</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="workspace">
+      <div class="stack">
+        <article class="panel">
+          <h2>Scenario Matrix</h2>
+          <p class="panel-copy">左边填一次，全页面共用。清空止损可以直接测试 `missing_stop_loss`，调高 override count 可以测试强教练拦截。</p>
+          <div class="grid grid-3">
+            <div class="field">
+              <label for="user-id">User ID</label>
+              <input id="user-id" value="demo-user">
+            </div>
+            <div class="field">
+              <label for="symbol">Symbol</label>
+              <input id="symbol" value="NVDA">
+            </div>
+            <div class="field">
+              <label for="instrument-type">Instrument</label>
+              <select id="instrument-type">
+                <option value="STOCK" selected>STOCK</option>
+                <option value="CRYPTO">CRYPTO</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="side">Side</label>
+              <select id="side">
+                <option value="LONG" selected>LONG</option>
+                <option value="SHORT">SHORT</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quantity">Quantity</label>
+              <input id="quantity" value="10">
+            </div>
+            <div class="field">
+              <label for="setup-tag">Setup Tag</label>
+              <input id="setup-tag" value="MA20_PULLBACK">
+            </div>
+
+            <div class="field">
+              <label for="quote-price">Quote Price</label>
+              <input id="quote-price" value="620">
+            </div>
+            <div class="field">
+              <label for="ma20-value">MA20 Value</label>
+              <input id="ma20-value" value="620">
+            </div>
+            <div class="field">
+              <label for="override-count">Override Count</label>
+              <input id="override-count" value="2">
+            </div>
+
+            <div class="field">
+              <label for="entry-price">Entry Price</label>
+              <input id="entry-price" value="620">
+            </div>
+            <div class="field">
+              <label for="planned-stop">Stop Loss</label>
+              <input id="planned-stop" value="">
+            </div>
+            <div class="field">
+              <label for="planned-take-profit">Take Profit</label>
+              <input id="planned-take-profit" value="668">
+            </div>
+
+            <div class="field span-3">
+              <label for="watch-thesis">Watch Thesis</label>
+              <textarea id="watch-thesis">等回踩 MA20 再看是否跟随趋势上车。</textarea>
+            </div>
+            <div class="field span-2">
+              <label for="watch-note">Watch Note</label>
+              <input id="watch-note" value="只做强趋势回踩，不追高。">
+            </div>
+            <div class="field">
+              <label for="watch-cooldown">Cooldown Minutes</label>
+              <input id="watch-cooldown" value="60">
+            </div>
+
+            <div class="field span-3">
+              <label for="trade-notes">Coach Notes</label>
+              <textarea id="trade-notes">我准备追这个，不设止损。帮我看看现在这个动作和我过去的计划偏离是否一致。</textarea>
+            </div>
+
+            <div class="field">
+              <label for="deviation-kind">Deviation Kind</label>
+              <select id="deviation-kind">
+                <option value="OVERRIDE_RISK" selected>OVERRIDE_RISK</option>
+                <option value="MISSING_STOP_LOSS">MISSING_STOP_LOSS</option>
+                <option value="CHASING_HIGH">CHASING_HIGH</option>
+                <option value="TAKE_PROFIT_TOO_EARLY">TAKE_PROFIT_TOO_EARLY</option>
+                <option value="REVENGE_TRADE">REVENGE_TRADE</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="deviation-severity">Deviation Severity</label>
+              <input id="deviation-severity" value="5">
+            </div>
+            <div class="field">
+              <label for="ma-tolerance-bps">MA Tolerance (bps)</label>
+              <input id="ma-tolerance-bps" value="25">
+            </div>
+
+            <div class="field span-2">
+              <label for="deviation-expected">Expected</label>
+              <input id="deviation-expected" value="按计划等待回踩确认，并在进场前先定义风险。">
+            </div>
+            <div class="field">
+              <label for="deviation-actual">Actual</label>
+              <input id="deviation-actual" value="临盘直接追，而且不先设止损。">
+            </div>
+
+            <div class="field">
+              <label for="actual-pnl">Actual PnL %</label>
+              <input id="actual-pnl" value="-6.5">
+            </div>
+            <div class="field">
+              <label for="shadow-pnl">Shadow PnL %</label>
+              <input id="shadow-pnl" value="7.2">
+            </div>
+            <div class="field">
+              <label for="macd-signal">Signal Summary</label>
+              <input id="macd-signal" value="MACD golden cross on daily chart">
+            </div>
+
+            <div class="field">
+              <label for="playbook-name">Playbook Name</label>
+              <input id="playbook-name" value="MA20 Pullback Coach">
+            </div>
+            <div class="field span-2">
+              <label for="playbook-prompt">Playbook Prompt</label>
+              <input id="playbook-prompt" value="新建一个交易剧本：MA20 回踩提醒我，然后扫描符合这个剧本的票。">
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Rust Flow Pad</h2>
+          <p class="panel-copy">这里直接走 Rust 真状态。推荐顺序：先 `Seed Market`，再 `Create Watch`，然后 `Create Trade Plan` / `Add Deviation` / `Evaluate Coach`。</p>
+
+          <div class="split">
+            <div>
+              <div class="toolbar">
+                <button id="seed-market">Seed Market</button>
+                <button id="get-quote" class="ghost">Get Quote</button>
+                <button id="record-buy" class="ghost">Record Buy</button>
+              </div>
+              <ul class="tip-list">
+                <li>`Seed Market` 会写入 `quote + MA20 + signal`。</li>
+                <li>`Record Buy` 用于测试“我买了 NVDA 记录下来”。</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="toolbar">
+                <button id="create-watch">Create Watch</button>
+                <button id="watch-overview" class="ghost">Watch Overview</button>
+                <button id="watch-auto-eval" class="secondary">Auto Evaluate</button>
+              </div>
+              <ul class="tip-list">
+                <li>命中时会产出 watch hit 和 inbox 卡片。</li>
+                <li>如果价格贴近 MA20，`price_touches_ma20` 会被自动触发。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="split" style="margin-top: 16px;">
+            <div>
+              <div class="toolbar">
+                <button id="create-plan">Create Trade Plan</button>
+                <button id="record-deviation" class="ghost">Add Deviation</button>
+                <button id="record-shadow" class="ghost">Add Shadow Outcome</button>
+              </div>
+              <ul class="tip-list">
+                <li>Plan / deviation / shadow 都会进入 trade context。</li>
+                <li>这部分是 coach 强干预最核心的证据面。</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="toolbar">
+                <button id="evaluate-coach" class="secondary">Evaluate Coach</button>
+                <button id="daily-brief" class="ghost">Daily Brief</button>
+                <button id="trade-context" class="ghost">Trade Context</button>
+              </div>
+              <div class="toolbar" style="margin-top: 10px;">
+                <button id="intervention-shown" class="ghost">Mark Shown</button>
+                <button id="intervention-ack" class="ghost">Mark Ack</button>
+                <button id="intervention-override" class="ghost">Mark Override</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="split" style="margin-top: 16px;">
+            <div>
+              <div class="toolbar">
+                <button id="create-playbook">Create Playbook</button>
+                <button id="scan-playbook" class="ghost">Scan Latest Playbook</button>
+                <button id="list-skills" class="ghost">List Skills</button>
+              </div>
+              <ul class="tip-list">
+                <li>这部分对应“新建交易剧本 / 扫描符合剧本的股票”。</li>
+                <li>页面会记住最近一次 `skill_id`，便于继续扫描。</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="toolbar">
+                <button id="snapshot-watchlist" class="ghost">Watch Snapshot</button>
+                <button id="snapshot-plans" class="ghost">Plan Snapshot</button>
+                <button id="snapshot-shadows" class="ghost">Shadow Snapshot</button>
+              </div>
+              <ul class="tip-list">
+                <li>这些按钮适合验证“当前内存态真相源”到底长什么样。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>LangGraph Agent Cockpit</h2>
+          <p class="panel-copy">同一个工作台里同时支持单次 `invoke` 和流式 `stream`。推荐先点下方预置，再点“调用 LangGraph”或“流式调用 LangGraph”。</p>
+
+          <div class="chip-row">
+            <button class="chip" data-preset="watch">Preset · MA20 Watch</button>
+            <button class="chip" data-preset="risk">Preset · Risk Check</button>
+            <button class="chip" data-preset="brief">Preset · Daily Brief</button>
+            <button class="chip" data-preset="buy">Preset · Record Buy</button>
+            <button class="chip" data-preset="playbook">Preset · Create Playbook</button>
+            <button class="chip" data-preset="scan">Preset · Scan Playbook</button>
+          </div>
+
+          <div class="chat-shell">
+            <div class="chat-toolbar">
+              <strong>LangGraph Conversation</strong>
+              <div class="toolbar">
+                <span class="code-pill" id="session-id-pill">session: none</span>
+                <span class="code-pill" id="skill-id-pill">skill: none</span>
+                <span class="code-pill" id="intervention-id-pill">intervention: none</span>
+              </div>
+            </div>
+            <div class="chat-feed" id="chat-feed"></div>
+          </div>
+
+          <div class="grid" style="margin-top: 16px;">
+            <div class="field">
+              <label for="agent-mode">Mode</label>
+              <select id="agent-mode">
+                <option value="plan_then_act" selected>plan_then_act</option>
+                <option value="direct_tools">direct_tools</option>
+                <option value="react">react</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="agent-session-id">Session ID</label>
+              <input id="agent-session-id" placeholder="optional">
+            </div>
+            <div class="field span-2">
+              <label for="agent-message">Message</label>
+              <textarea id="agent-message">我准备追 NVDA，不设止损，这个值不值得？顺便看看我的 watch 和计划偏离。</textarea>
+            </div>
+            <div class="field span-2">
+              <label for="agent-context">Context JSON</label>
+              <textarea id="agent-context">{
+  "symbol": "NVDA",
+  "instrument_type": "STOCK",
+  "entry_price": "620",
+  "take_profit": "668",
+  "override_count": 2,
+  "setup_tag": "MA20_PULLBACK"
+}</textarea>
+            </div>
+          </div>
+
+          <div class="button-row" style="margin-top: 16px;">
+            <button id="invoke-langgraph">调用 LangGraph</button>
+            <button id="stream-langgraph" class="secondary">流式调用 LangGraph</button>
+            <button id="stop-stream" class="ghost">停止流</button>
+          </div>
+
+          <ul class="tip-list">
+            <li>`Daily Brief` 的 deterministic 路由更稳的关键词是：“今天我该看什么”。</li>
+            <li>如果你想稳定打出 `risk_officer`，直接用 “不设止损 / 值不值得 / 追这个”。</li>
+            <li>流式面板会显示 `start / state / done / error` 事件，方便你看 LangGraph 的过程态。</li>
+          </ul>
+        </article>
+      </div>
+
+      <aside class="stack">
+        <article class="panel">
+          <h2>Live Memory</h2>
+          <p class="panel-copy">这些是页面当前记住的关键对象，便于你持续点击下一步。</p>
+          <div class="meta-grid">
+            <div class="meta-item">
+              <strong>Last Skill ID</strong>
+              <span id="last-skill-id">none</span>
+            </div>
+            <div class="meta-item">
+              <strong>Last Session ID</strong>
+              <span id="last-session-id">none</span>
+            </div>
+            <div class="meta-item">
+              <strong>Last Intervention ID</strong>
+              <span id="last-intervention-id">none</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Last Response</h2>
+          <div class="response-meta">
+            <span id="result-title">ready</span>
+            <span id="result-time">-</span>
+          </div>
+          <pre id="result-json">{"hint":"Use the controls on the left to drive the Rust core and LangGraph runtime."}</pre>
+        </article>
+
+        <article class="panel">
+          <h2>Tool Traces</h2>
+          <p class="panel-copy">如果返回里带了 `tool_traces`，这里会把节点、工具、注释提炼出来。</p>
+          <div class="trace-list" id="trace-list">
+            <div class="trace-card">
+              <strong>等待结果</strong>
+              <p>先运行一次 LangGraph invoke 或 stream。</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Stream Events</h2>
+          <p class="panel-copy">原始 SSE 事件会按顺序追加在这里。</p>
+          <div class="stream-box" id="stream-events">stream idle</div>
+        </article>
+
+        <article class="panel">
+          <h2>Activity Log</h2>
+          <p class="panel-copy">每次本地动作、后端错误、agent 回复，都会写在这里。</p>
+          <div class="activity-log" id="activity-log"></div>
+        </article>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    let lastInterventionId = null;
+    let lastSkillId = null;
+    let lastSessionId = null;
+    let streamController = null;
+
+    function textValue(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function optionalText(id) {
+      const value = textValue(id);
+      return value === "" ? null : value;
+    }
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    function setBadge(id, value, variant) {
+      const node = document.getElementById(id);
+      node.textContent = value;
+      node.className = "badge" + (variant ? " " + variant : "");
+    }
+
+    function normalizeSymbol() {
+      return textValue("symbol").toUpperCase();
+    }
+
+    function nowIso() {
+      return new Date().toISOString();
+    }
+
+    function commonState() {
+      return {
+        user_id: textValue("user-id"),
+        symbol: normalizeSymbol(),
+        instrument_type: textValue("instrument-type"),
+        side: textValue("side"),
+        quantity: textValue("quantity"),
+        setup_tag: textValue("setup-tag"),
+        entry_price: optionalText("entry-price"),
+        planned_stop: optionalText("planned-stop"),
+        planned_take_profit: optionalText("planned-take-profit"),
+        override_count: Number(textValue("override-count") || "0")
+      };
+    }
+
+    function safeJson(value) {
+      return JSON.stringify(value === undefined ? null : value, null, 2);
+    }
+
+    function summarizeDetail(detail) {
+      if (typeof detail === "string") {
+        return detail;
+      }
+      if (detail === undefined || detail === null) {
+        return "completed";
+      }
+      try {
+        const text = JSON.stringify(detail);
+        return text.length > 240 ? text.slice(0, 240) + "…" : text;
+      } catch (_error) {
+        return "completed";
+      }
+    }
+
+    function appendActivity(title, detail, isError) {
+      const item = document.createElement("div");
+      item.className = "activity-item";
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      const span = document.createElement("span");
+      span.textContent = summarizeDetail(detail);
+      item.appendChild(strong);
+      item.appendChild(span);
+      if (isError) {
+        item.style.borderColor = "rgba(251, 113, 133, 0.3)";
+        item.style.background = "rgba(74, 14, 27, 0.36)";
+      }
+      const log = document.getElementById("activity-log");
+      log.prepend(item);
+    }
+
+    function appendChat(role, message, meta) {
+      if (!message) {
+        return;
+      }
+      const bubble = document.createElement("div");
+      bubble.className = "bubble " + role;
+
+      const header = document.createElement("div");
+      header.className = "bubble-header";
+      const roleNode = document.createElement("span");
+      roleNode.textContent = role;
+      const metaNode = document.createElement("span");
+      metaNode.textContent = meta || new Date().toLocaleTimeString();
+      header.appendChild(roleNode);
+      header.appendChild(metaNode);
+
+      const body = document.createElement("div");
+      body.className = "bubble-body";
+      body.textContent = message;
+
+      bubble.appendChild(header);
+      bubble.appendChild(body);
+
+      const feed = document.getElementById("chat-feed");
+      feed.appendChild(bubble);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function updateMemoryPills() {
+      setText("last-skill-id", lastSkillId || "none");
+      setText("last-session-id", lastSessionId || "none");
+      setText("last-intervention-id", lastInterventionId || "none");
+      setText("skill-id-pill", "skill: " + (lastSkillId || "none"));
+      setText("session-id-pill", "session: " + (lastSessionId || "none"));
+      setText("intervention-id-pill", "intervention: " + (lastInterventionId || "none"));
+    }
+
+    function firstNestedPayload(payload) {
+      if (!payload || typeof payload !== "object") {
+        return null;
+      }
+      if (payload.payload && typeof payload.payload === "object") {
+        return payload.payload;
+      }
+      const parts = Array.isArray(payload.payload_parts) ? payload.payload_parts : [];
+      for (const part of parts) {
+        if (part && typeof part === "object") {
+          return part;
+        }
+      }
+      return null;
+    }
+
+    function rememberArtifacts(payload) {
+      const root = payload || {};
+      const result = root.result || {};
+      const nested = firstNestedPayload(result) || firstNestedPayload(root) || {};
+
+      const skillId =
+        root.skill_definition?.skill_id ||
+        nested.skill_definition?.skill_id ||
+        nested.skill_id ||
+        null;
+      if (skillId) {
+        lastSkillId = skillId;
+      }
+
+      const sessionId =
+        root.session?.session_id ||
+        result.session_id ||
+        result.payload?.session?.session_id ||
+        nested.session?.session_id ||
+        null;
+      if (sessionId) {
+        lastSessionId = sessionId;
+        document.getElementById("agent-session-id").value = sessionId;
+      }
+
+      const intervention =
+        root.evaluation?.intervention ||
+        root.intervention ||
+        nested.evaluation?.intervention ||
+        nested.intervention ||
+        null;
+      if (intervention && intervention.intervention_id) {
+        lastInterventionId = intervention.intervention_id;
+        setBadge("intervention-status", intervention.status || intervention.level || "ready", "ok");
+      } else if (!lastInterventionId) {
+        setBadge("intervention-status", "none", "");
+      }
+
+      updateMemoryPills();
+    }
+
+    function renderTraces(payload) {
+      const list = document.getElementById("trace-list");
+      list.innerHTML = "";
+
+      const traces =
+        payload?.tool_traces ||
+        payload?.result?.tool_traces ||
+        [];
+
+      if (!Array.isArray(traces) || traces.length === 0) {
+        const card = document.createElement("div");
+        card.className = "trace-card";
+        const strong = document.createElement("strong");
+        strong.textContent = "No tool traces";
+        const p = document.createElement("p");
+        p.textContent = "这次结果没有返回可解析的 tool_traces。";
+        card.appendChild(strong);
+        card.appendChild(p);
+        list.appendChild(card);
+        return;
+      }
+
+      for (const trace of traces) {
+        const card = document.createElement("div");
+        card.className = "trace-card";
+
+        const strong = document.createElement("strong");
+        strong.textContent = [trace.role || "agent", trace.node || "node", trace.tool || "tool"]
+          .filter(Boolean)
+          .join(" · ");
+
+        const p = document.createElement("p");
+        p.textContent = trace.note || summarizeDetail(trace.response || trace.request || {});
+
+        card.appendChild(strong);
+        card.appendChild(p);
+        list.appendChild(card);
+      }
+    }
+
+    function renderResult(title, payload) {
+      setText("result-title", title);
+      setText("result-time", new Date().toLocaleString());
+      document.getElementById("result-json").textContent = safeJson(payload);
+      rememberArtifacts(payload);
+      renderTraces(payload);
+    }
+
+    async function requestJson(method, path, payload) {
+      const options = {
+        method,
+        headers: {
+          "accept": "application/json"
+        }
+      };
+
+      if (payload !== undefined) {
+        options.headers["content-type"] = "application/json";
+        options.body = JSON.stringify(payload);
+      }
+
+      const response = await fetch(path, options);
+      const raw = await response.text();
+      let data = {};
+      if (raw) {
+        try {
+          data = JSON.parse(raw);
+        } catch (_error) {
+          data = { raw };
+        }
+      }
+
+      if (!response.ok) {
+        const error = new Error(data.error || response.statusText || "request failed");
+        error.status = response.status;
+        error.payload = data;
+        throw error;
+      }
+
+      return data;
+    }
+
+    async function runAction(title, work, extra) {
+      try {
+        const payload = await work();
+        renderResult(title, payload);
+        appendActivity(title, extra || payload, false);
+        return payload;
+      } catch (error) {
+        const payload = error.payload || { error: error.message, status: error.status || 500 };
+        renderResult(title + " failed", payload);
+        appendActivity(title + " failed", payload, true);
+        throw error;
+      }
+    }
+
+    function syncAgentContext() {
+      const state = commonState();
+      const context = {
+        symbol: state.symbol,
+        instrument_type: state.instrument_type,
+        entry_price: state.entry_price,
+        stop_loss: state.planned_stop,
+        take_profit: state.planned_take_profit,
+        override_count: state.override_count,
+        setup_tag: state.setup_tag,
+        thesis: textValue("watch-thesis")
+      };
+      document.getElementById("agent-context").value = safeJson(context);
+      appendActivity("sync agent context", context, false);
+      return context;
+    }
+
+    function parseAgentContext() {
+      const raw = textValue("agent-context");
+      if (!raw) {
+        return {};
+      }
+      return JSON.parse(raw);
+    }
+
+    function extractReply(payload) {
+      const result = payload?.result || payload || {};
+      const nested = firstNestedPayload(result) || {};
+
+      if (Array.isArray(result.reply_parts) && result.reply_parts.length > 0) {
+        return result.reply_parts.join("\n");
+      }
+      if (typeof result.reply === "string" && result.reply) {
+        return result.reply;
+      }
+      if (typeof nested.reply === "string" && nested.reply) {
+        return nested.reply;
+      }
+      if (typeof nested.result?.reply === "string" && nested.result.reply) {
+        return nested.result.reply;
+      }
+      if (typeof nested.summary === "string" && nested.summary) {
+        return nested.summary;
+      }
+      if (result.intent) {
+        return "intent=" + result.intent;
+      }
+      return "";
+    }
+
+    function appendStreamEvent(eventName, payload) {
+      const box = document.getElementById("stream-events");
+      const timestamp = new Date().toLocaleTimeString();
+      const block = "[" + timestamp + "] " + eventName + "\n" + safeJson(payload) + "\n\n";
+      box.textContent += block;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function parseSseBlock(block) {
+      const lines = block.split("\n");
+      let eventName = "message";
+      const dataLines = [];
+
+      for (const line of lines) {
+        if (line.startsWith("event:")) {
+          eventName = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          dataLines.push(line.slice(5).trimStart());
+        }
+      }
+
+      const rawData = dataLines.join("\n");
+      let data = {};
+      if (rawData) {
+        try {
+          data = JSON.parse(rawData);
+        } catch (_error) {
+          data = { raw: rawData };
+        }
+      }
+
+      return { eventName, data };
+    }
+
+    function consumeSseBuffer(buffer, onEvent) {
+      let boundary = buffer.indexOf("\n\n");
+      while (boundary !== -1) {
+        const block = buffer.slice(0, boundary).trim();
+        buffer = buffer.slice(boundary + 2);
+        if (block) {
+          onEvent(parseSseBlock(block));
+        }
+        boundary = buffer.indexOf("\n\n");
+      }
+      return buffer;
+    }
+
+    async function refreshStatus() {
+      try {
+        const backend = await requestJson("GET", "/health");
+        setBadge("backend-status", backend.status || "ok", "ok");
+      } catch (_error) {
+        setBadge("backend-status", "offline", "fail");
+      }
+
+      try {
+        const langgraph = await requestJson("GET", "/api/langgraph/health");
+        setBadge("langgraph-status", langgraph.status || "ok", "ok");
+      } catch (_error) {
+        setBadge("langgraph-status", "offline", "fail");
+      }
+
+      if (!streamController) {
+        setBadge("stream-status", "idle", "");
+      }
+    }
+
+    async function seedMarket() {
+      const state = commonState();
+      const timestamp = nowIso();
+
+      await requestJson("POST", "/api/market/quotes", {
+        symbol: state.symbol,
+        instrument_type: state.instrument_type,
+        price: textValue("quote-price"),
+        quote_time: timestamp,
+        source: "playground",
+        stale: false,
+        fallback_used: false
+      });
+
+      await requestJson("POST", "/api/market/indicators", {
+        symbol: state.symbol,
+        timeframe: "1d",
+        indicator: "MA20",
+        value: textValue("ma20-value"),
+        as_of: timestamp
+      });
+
+      const signalSummary = textValue("macd-signal");
+      if (signalSummary) {
+        await requestJson("POST", "/api/market/signals", {
+          symbol: state.symbol,
+          indicator: "MACD",
+          timeframe: "1d",
+          summary: signalSummary,
+          detected_at: timestamp
+        });
+      }
+
+      return requestJson("GET", "/api/market/quotes/" + encodeURIComponent(state.symbol));
+    }
+
+    async function getQuote() {
+      return requestJson("GET", "/api/market/quotes/" + encodeURIComponent(normalizeSymbol()));
+    }
+
+    async function recordBuy() {
+      const state = commonState();
+      return requestJson("POST", "/api/flows/record-buy", {
+        user_id: state.user_id,
+        symbol: state.symbol,
+        instrument_type: state.instrument_type,
+        quantity: state.quantity,
+        entry_price: state.entry_price,
+        stop_loss: state.planned_stop,
+        take_profit: state.planned_take_profit,
+        setup_tag: state.setup_tag,
+        side: state.side
+      });
+    }
+
+    async function createWatch() {
+      const state = commonState();
+      return requestJson("POST", "/api/flows/watch/ma20", {
+        user_id: state.user_id,
+        symbol: state.symbol,
+        instrument_type: state.instrument_type,
+        thesis: textValue("watch-thesis"),
+        note: textValue("watch-note"),
+        notify_cooldown_minutes: Number(textValue("watch-cooldown") || "60"),
+        require_confirmation: true
+      });
+    }
+
+    async function fetchWatchOverview() {
+      const state = commonState();
+      return requestJson("GET", "/api/watch/overview/" + encodeURIComponent(state.user_id));
+    }
+
+    async function autoEvaluateWatch() {
+      const state = commonState();
+      return requestJson("POST", "/api/watch/triggers/auto-evaluate", {
+        user_id: state.user_id,
+        symbol: state.symbol,
+        ma_touch_tolerance_bps: Number(textValue("ma-tolerance-bps") || "25")
+      });
+    }
+
+    async function createTradePlan() {
+      const state = commonState();
+      return requestJson("POST", "/api/trade/plans", {
+        user_id: state.user_id,
+        symbol: state.symbol,
+        instrument_type: state.instrument_type,
+        side: state.side,
+        planned_entry_price: state.entry_price,
+        planned_stop_loss: state.planned_stop,
+        planned_take_profit: state.planned_take_profit,
+        setup_tag: state.setup_tag
+      });
+    }
+
+    async function listTradePlans() {
+      const state = commonState();
+      return requestJson("GET", "/api/trade/users/" + encodeURIComponent(state.user_id) + "/plans");
+    }
+
+    async function recordDeviation() {
+      const state = commonState();
+      return requestJson("POST", "/api/trade/deviations", {
+        user_id: state.user_id,
+        symbol: state.symbol,
+        setup_tag: state.setup_tag,
+        kind: textValue("deviation-kind"),
+        expected: textValue("deviation-expected"),
+        actual: textValue("deviation-actual"),
+        severity: Number(textValue("deviation-severity") || "5")
+      });
+    }
+
+    async function listDeviations() {
+      const state = commonState();
+      return requestJson("GET", "/api/trade/deviations/" + encodeURIComponent(state.user_id));
+    }
+
+    async function recordShadowOutcome() {
+      const state = commonState();
+      return requestJson("POST", "/api/trade/shadow-outcomes", {
+        user_id: state.user_id,
+        symbol: state.symbol,
+        setup_tag: state.setup_tag,
+        actual_pnl_pct: optionalText("actual-pnl"),
+        shadow_pnl_pct: optionalText("shadow-pnl")
+      });
+    }
+
+    async function listShadowOutcomes() {
+      const state = commonState();
+      return requestJson("GET", "/api/trade/shadow-outcomes/" + encodeURIComponent(state.user_id));
+    }
+
+    async function evaluateCoach() {
+      const state = commonState();
+      return requestJson("POST", "/api/coach/evaluate", {
+        user_id: state.user_id,
+        symbol: state.symbol,
+        intended_side: state.side,
+        requested_action: "BUY_NOW",
+        entry_price: state.entry_price,
+        stop_loss: state.planned_stop,
+        take_profit: state.planned_take_profit,
+        setup_tag: state.setup_tag,
+        notes: textValue("trade-notes"),
+        override_count: state.override_count
+      });
+    }
+
+    async function fetchDailyBrief() {
+      const state = commonState();
+      return requestJson("GET", "/api/inbox/brief/" + encodeURIComponent(state.user_id));
+    }
+
+    async function fetchTradeContext() {
+      const state = commonState();
+      return requestJson(
+        "GET",
+        "/api/trade/context/" + encodeURIComponent(state.user_id) + "/" + encodeURIComponent(state.symbol)
+      );
+    }
+
+    async function fetchSnapshot() {
+      return requestJson("GET", "/api/state/snapshot");
+    }
+
+    async function updateIntervention(status) {
+      const state = commonState();
+      if (!lastInterventionId) {
+        throw new Error("No intervention available yet. Run coach evaluation first.");
+      }
+      return requestJson(
+        "POST",
+        "/api/coach/interventions/" +
+          encodeURIComponent(state.user_id) +
+          "/" +
+          encodeURIComponent(lastInterventionId) +
+          "/status",
+        { status }
+      );
+    }
+
+    async function createPlaybook() {
+      const state = commonState();
+      return requestJson("POST", "/api/flows/playbooks", {
+        user_id: state.user_id,
+        name: textValue("playbook-name"),
+        prompt: textValue("playbook-prompt"),
+        workflow_steps: [
+          "load watchlist",
+          "scan indicators",
+          "rank by coach fit"
+        ]
+      });
+    }
+
+    async function listSkills() {
+      const state = commonState();
+      return requestJson("GET", "/api/skills/" + encodeURIComponent(state.user_id));
+    }
+
+    async function scanPlaybook() {
+      const state = commonState();
+      if (!lastSkillId) {
+        throw new Error("No skill_id yet. Create a playbook first.");
+      }
+      return requestJson("POST", "/api/skills/" + encodeURIComponent(lastSkillId) + "/scan", {
+        user_id: state.user_id
+      });
+    }
+
+    function buildLangGraphRequest() {
+      const state = commonState();
+      return {
+        user_id: state.user_id,
+        message: textValue("agent-message"),
+        mode: textValue("agent-mode"),
+        session_id: optionalText("agent-session-id"),
+        context: parseAgentContext()
+      };
+    }
+
+    async function invokeLangGraph() {
+      const request = buildLangGraphRequest();
+      appendChat("user", request.message, request.mode);
+      const payload = await requestJson("POST", "/api/langgraph/invoke", request);
+      const reply = extractReply(payload);
+      if (reply) {
+        appendChat("assistant", reply, payload?.result?.active_role || "LangGraph");
+      }
+      return payload;
+    }
+
+    async function streamLangGraph() {
+      if (streamController) {
+        streamController.abort();
+      }
+
+      const request = buildLangGraphRequest();
+      const responseMeta = request.mode || "stream";
+      appendChat("user", request.message, responseMeta);
+
+      streamController = new AbortController();
+      setBadge("stream-status", "streaming", "ok");
+      document.getElementById("stream-events").textContent = "";
+
+      const response = await fetch("/api/langgraph/stream", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "accept": "text/event-stream"
+        },
+        body: JSON.stringify(request),
+        signal: streamController.signal
+      });
+
+      if (!response.ok) {
+        const raw = await response.text();
+        let payload = { raw };
+        try {
+          payload = JSON.parse(raw);
+        } catch (_error) {}
+        setBadge("stream-status", "failed", "fail");
+        streamController = null;
+        throw Object.assign(new Error(payload.error || "stream request failed"), { payload });
+      }
+
+      if (!response.body) {
+        setBadge("stream-status", "failed", "fail");
+        streamController = null;
+        throw new Error("ReadableStream is unavailable in this browser.");
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) {
+            break;
+          }
+          buffer += decoder.decode(value, { stream: true }).replace(/\r/g, "");
+          buffer = consumeSseBuffer(buffer, function (event) {
+            appendStreamEvent(event.eventName, event.data);
+
+            if (event.eventName === "error") {
+              setBadge("stream-status", "error", "fail");
+              renderResult("langgraph stream error", event.data);
+              appendActivity("langgraph stream error", event.data, true);
+              appendChat("system", event.data.message || "LangGraph stream failed.", "stream");
+            }
+
+            if (event.eventName === "done") {
+              const resultPayload = { result: event.data.result };
+              renderResult("langgraph stream", resultPayload);
+              const reply = extractReply(resultPayload);
+              if (reply) {
+                appendChat("assistant", reply, event.data.result?.active_role || "LangGraph stream");
+              }
+              appendActivity("langgraph stream done", event.data.result || {}, false);
+            }
+          });
+        }
+
+        const tail = decoder.decode().replace(/\r/g, "");
+        if (tail) {
+          buffer += tail;
+        }
+        if (buffer.trim()) {
+          const event = parseSseBlock(buffer.trim());
+          appendStreamEvent(event.eventName, event.data);
+        }
+        setBadge("stream-status", "done", "ok");
+      } catch (error) {
+        if (error.name === "AbortError") {
+          appendActivity("langgraph stream stopped", "aborted by user", false);
+          appendChat("system", "Stream stopped.", "manual");
+          setBadge("stream-status", "stopped", "warn");
+        } else {
+          setBadge("stream-status", "failed", "fail");
+          appendActivity("langgraph stream failed", error.message || String(error), true);
+          throw error;
+        }
+      } finally {
+        streamController = null;
+      }
+    }
+
+    function stopStream() {
+      if (streamController) {
+        streamController.abort();
+      } else {
+        appendActivity("stop stream", "no active stream", false);
+      }
+    }
+
+    function applyPreset(name) {
+      const state = commonState();
+      let message = "";
+      let context = {};
+
+      if (name === "watch") {
+        message = state.symbol + " 到 MA20 提醒我";
+        context = {
+          symbol: state.symbol,
+          instrument_type: state.instrument_type,
+          thesis: textValue("watch-thesis")
+        };
+      } else if (name === "risk") {
+        message = "我准备追 " + state.symbol + "，不设止损，这个值不值得？顺便看看我的 watch 和计划偏离。";
+        context = {
+          symbol: state.symbol,
+          entry_price: state.entry_price,
+          take_profit: state.planned_take_profit,
+          override_count: state.override_count,
+          setup_tag: state.setup_tag
+        };
+      } else if (name === "brief") {
+        message = "今天我该看什么";
+        context = {
+          symbol: state.symbol
+        };
+      } else if (name === "buy") {
+        message = "我买了 " + state.symbol + " 记录下来";
+        context = {
+          symbol: state.symbol,
+          quantity: state.quantity,
+          entry_price: state.entry_price
+        };
+      } else if (name === "playbook") {
+        message = "新建一个交易剧本：" + textValue("playbook-name") + "，然后提醒我";
+        context = {
+          name: textValue("playbook-name")
+        };
+      } else if (name === "scan") {
+        message = "扫描一下符合我这个交易剧本的股票都有哪些";
+        context = {
+          skill_id: lastSkillId,
+          symbol: state.symbol
+        };
+      }
+
+      document.getElementById("agent-message").value = message;
+      document.getElementById("agent-context").value = safeJson(context);
+      appendActivity("apply preset", { preset: name, message }, false);
+    }
+
+    async function runDemoFlow() {
+      const state = commonState();
+      syncAgentContext();
+      await refreshStatus();
+      await seedMarket();
+      const overview = await fetchWatchOverview();
+      const hasWatch = (overview.overview || []).some(function (item) {
+        return item.symbol === state.symbol;
+      });
+      if (!hasWatch) {
+        await createWatch();
+      }
+      await autoEvaluateWatch();
+
+      const plans = await listTradePlans();
+      const hasPlan = (plans.plans || []).some(function (item) {
+        return item.symbol === state.symbol && item.status === "ACTIVE";
+      });
+      if (!hasPlan) {
+        await createTradePlan();
+      }
+
+      await recordDeviation();
+      await requestJson("POST", "/api/trade/deviations", {
+        user_id: state.user_id,
+        symbol: state.symbol,
+        setup_tag: state.setup_tag,
+        kind: "OVERRIDE_RISK",
+        expected: "按计划等待 setup 完成",
+        actual: "再次忽略风险提醒继续追高",
+        severity: 5
+      });
+
+      await recordShadowOutcome();
+
+      if (!lastSkillId) {
+        const playbook = await createPlaybook();
+        rememberArtifacts(playbook);
+      }
+
+      const evaluation = await evaluateCoach();
+      const brief = await fetchDailyBrief();
+      const scan = lastSkillId ? await scanPlaybook() : null;
+
+      const summary = {
+        coach_level: evaluation?.evaluation?.intervention?.level || "none",
+        challenge_reasons: evaluation?.evaluation?.intervention?.challenge_reasons || [],
+        brief_cards: brief?.inbox?.cards?.length || 0,
+        scan_matches: scan?.matches?.length || 0
+      };
+
+      appendActivity("demo flow complete", summary, false);
+      return {
+        evaluation,
+        daily_brief: brief,
+        playbook_scan: scan
+      };
+    }
+
+    document.getElementById("refresh-status").addEventListener("click", function () {
+      runAction("refresh status", refreshStatus);
+    });
+
+    document.getElementById("run-demo").addEventListener("click", function () {
+      runAction("demo flow", runDemoFlow);
+    });
+
+    document.getElementById("snapshot-state").addEventListener("click", function () {
+      runAction("workspace snapshot", fetchSnapshot);
+    });
+
+    document.getElementById("sync-agent-context").addEventListener("click", function () {
+      syncAgentContext();
+      renderResult("sync agent context", parseAgentContext());
+    });
+
+    document.getElementById("seed-market").addEventListener("click", function () {
+      runAction("seed market", seedMarket);
+    });
+
+    document.getElementById("get-quote").addEventListener("click", function () {
+      runAction("get quote", getQuote);
+    });
+
+    document.getElementById("record-buy").addEventListener("click", function () {
+      runAction("record buy", recordBuy);
+    });
+
+    document.getElementById("create-watch").addEventListener("click", function () {
+      runAction("create watch", createWatch);
+    });
+
+    document.getElementById("watch-overview").addEventListener("click", function () {
+      runAction("watch overview", fetchWatchOverview);
+    });
+
+    document.getElementById("watch-auto-eval").addEventListener("click", function () {
+      runAction("watch auto evaluate", autoEvaluateWatch);
+    });
+
+    document.getElementById("create-plan").addEventListener("click", function () {
+      runAction("create trade plan", createTradePlan);
+    });
+
+    document.getElementById("record-deviation").addEventListener("click", function () {
+      runAction("record deviation", recordDeviation);
+    });
+
+    document.getElementById("record-shadow").addEventListener("click", function () {
+      runAction("record shadow outcome", recordShadowOutcome);
+    });
+
+    document.getElementById("evaluate-coach").addEventListener("click", function () {
+      runAction("coach evaluation", evaluateCoach);
+    });
+
+    document.getElementById("daily-brief").addEventListener("click", function () {
+      runAction("daily brief", fetchDailyBrief);
+    });
+
+    document.getElementById("trade-context").addEventListener("click", function () {
+      runAction("trade context", fetchTradeContext);
+    });
+
+    document.getElementById("intervention-shown").addEventListener("click", function () {
+      runAction("mark intervention shown", function () {
+        return updateIntervention("shown");
+      });
+    });
+
+    document.getElementById("intervention-ack").addEventListener("click", function () {
+      runAction("mark intervention acknowledged", function () {
+        return updateIntervention("acknowledged");
+      });
+    });
+
+    document.getElementById("intervention-override").addEventListener("click", function () {
+      runAction("mark intervention overridden", function () {
+        return updateIntervention("overridden");
+      });
+    });
+
+    document.getElementById("create-playbook").addEventListener("click", function () {
+      runAction("create playbook", createPlaybook);
+    });
+
+    document.getElementById("scan-playbook").addEventListener("click", function () {
+      runAction("scan playbook", scanPlaybook);
+    });
+
+    document.getElementById("list-skills").addEventListener("click", function () {
+      runAction("list skills", listSkills);
+    });
+
+    document.getElementById("snapshot-watchlist").addEventListener("click", function () {
+      runAction("watch snapshot", fetchWatchOverview);
+    });
+
+    document.getElementById("snapshot-plans").addEventListener("click", function () {
+      runAction("plan snapshot", listTradePlans);
+    });
+
+    document.getElementById("snapshot-shadows").addEventListener("click", function () {
+      runAction("shadow snapshot", listShadowOutcomes);
+    });
+
+    document.getElementById("invoke-langgraph").addEventListener("click", function () {
+      runAction("langgraph invoke", invokeLangGraph);
+    });
+
+    document.getElementById("stream-langgraph").addEventListener("click", function () {
+      runAction("langgraph stream", streamLangGraph);
+    });
+
+    document.getElementById("stop-stream").addEventListener("click", function () {
+      stopStream();
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        applyPreset(button.getAttribute("data-preset"));
+      });
+    });
+
+    appendChat("assistant", "欢迎来到 Trade Mentor Playground。先 Seed Market，再建 Watch / Plan，最后在 Agent Cockpit 里做 invoke 或 stream。", "system");
+    updateMemoryPills();
+    refreshStatus();
+  </script>
+</body>
+</html>

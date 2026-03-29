@@ -1,0 +1,21 @@
+[package]
+name = "mentor-agent-runtime"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+mentor-coach = { path = "../mentor-coach" }
+mentor-core = { path = "../mentor-core" }
+mentor-inbox = { path = "../mentor-inbox" }
+mentor-market = { path = "../mentor-market" }
+mentor-memory = { path = "../mentor-memory" }
+mentor-skill = { path = "../mentor-skill" }
+mentor-trade = { path = "../mentor-trade" }
+mentor-watch = { path = "../mentor-watch" }
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true

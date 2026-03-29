@@ -1,0 +1,21 @@
+[package]
+name = "mentor-server"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+mentor-agent-runtime = { path = "../../crates/mentor-agent-runtime" }
+mentor-coach = { path = "../../crates/mentor-coach" }
+mentor-inbox = { path = "../../crates/mentor-inbox" }
+mentor-market = { path = "../../crates/mentor-market" }
+mentor-memory = { path = "../../crates/mentor-memory" }
+mentor-skill = { path = "../../crates/mentor-skill" }
+mentor-trade = { path = "../../crates/mentor-trade" }
+mentor-watch = { path = "../../crates/mentor-watch" }
+mentor-web-api = { path = "../../crates/mentor-web-api" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

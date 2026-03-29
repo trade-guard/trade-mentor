@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "mentor_coach": "./src/trade_mentor_langgraph/runtime/app.py:graph"
+  },
+  "python_version": "3.11"
+}

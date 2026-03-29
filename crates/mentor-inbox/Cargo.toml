@@ -1,0 +1,17 @@
+[package]
+name = "mentor-inbox"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+mentor-core = { path = "../mentor-core" }
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+mentor-coach = { path = "../mentor-coach" }
+mentor-watch = { path = "../mentor-watch" }
+mentor-skill = { path = "../mentor-skill" }

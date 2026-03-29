@@ -1,0 +1,16 @@
+[package]
+name = "mentor-coach"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+mentor-core = { path = "../mentor-core" }
+mentor-memory = { path = "../mentor-memory" }
+mentor-trade = { path = "../mentor-trade" }
+mentor-watch = { path = "../mentor-watch" }
+rust_decimal.workspace = true
+serde.workspace = true
+uuid.workspace = true

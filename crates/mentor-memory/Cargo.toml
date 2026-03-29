@@ -1,0 +1,15 @@
+[package]
+name = "mentor-memory"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+mentor-core = { path = "../mentor-core" }
+rust_decimal.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+rust_decimal_macros = "1"

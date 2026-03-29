@@ -1,0 +1,31 @@
+[package]
+name = "mentor-web-api"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+mentor-agent-runtime = { path = "../mentor-agent-runtime" }
+mentor-coach = { path = "../mentor-coach" }
+mentor-core = { path = "../mentor-core" }
+mentor-inbox = { path = "../mentor-inbox" }
+mentor-market = { path = "../mentor-market" }
+mentor-memory = { path = "../mentor-memory" }
+reqwest.workspace = true
+rust_decimal.workspace = true
+mentor-skill = { path = "../mentor-skill" }
+mentor-trade = { path = "../mentor-trade" }
+mentor-watch = { path = "../mentor-watch" }
+serde.workspace = true
+serde_json.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+tower = "0.5"
